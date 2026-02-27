@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - PPM Planner</title>
+    <link rel="stylesheet" href="/dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>📋 PPM Planner</h2>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-section="dashboard">Dashboard</button>
+                <button class="nav-btn" data-section="employees">Employees</button>
+                <button class="nav-btn" data-section="shifts">Shifts</button>
+                <button class="nav-btn" data-section="assignments">Assignments</button>
+                <button class="nav-btn" data-section="schedule">Schedule</button>
+                <button class="nav-btn" data-section="users">Users</button>
+                <button class="nav-btn" data-section="planner">AI Planner</button>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <div class="user-info">
+                    <span id="user-email"></span>
+                    <span id="user-role" class="role-badge"></span>
+                </div>
+                <button id="logout-btn" class="btn btn-secondary">Logout</button>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="section active">
+                <div class="dash-layout">
+
+                    <!-- Left: Stats Cards -->
+                    <div class="dash-cards">
+
+                        <div class="dash-card">
+                            <div class="dash-card-hdr">
+                                <span class="dash-card-label">Mitarbeiter</span>
+                            </div>
+                            <div class="dash-card-stats">
+                                <div class="dash-stat">
+                                    <span class="dash-val" id="dash-emp-count">–</span>
+                                    <span class="dash-lbl">Aktiv</span>
+                                </div>
+                                <div class="dash-stat">
+                                    <span class="dash-val" id="dash-emp-avg-rev">–</span>
+                                    <span class="dash-lbl">Ø Umsatz/Shift</span>
+                                </div>
+                            </div>
+                            <div class="dash-card-sub">Top: <span id="dash-emp-top">–</span></div>
+                        </div>
+
+                        <div class="dash-card">
+                            <div class="dash-card-hdr">
+                                <span class="dash-card-label">Shifts (diese Woche)</span>
+                            </div>
+                            <div class="dash-card-stats">
+                                <div class="dash-stat">
+                                    <span class="dash-val" id="dash-shifts-count">–</span>
+                                    <span class="dash-lbl">Shifts</span>
+                                </div>
+                                <div class="dash-stat">
+                                    <span class="dash-val dash-val-green" id="dash-slots-filled">–</span>
+                                    <span class="dash-lbl">Belegt</span>
+                                </div>
+                                <div class="dash-stat">
+                                    <span class="dash-val dash-val-red" id="dash-slots-open">–</span>
+                                    <span class="dash-lbl">Offen</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dash-card">
+                            <div class="dash-card-hdr">
+                                <span class="dash-card-label">Assignments (diese Woche)</span>
+                            </div>
+                            <div class="dash-card-stats">
+                                <div class="dash-stat">
+                                    <span class="dash-val dash-val-green" id="dash-assign-confirmed">–</span>
+                                    <span class="dash-lbl">Bestätigt</span>
+                                </div>
+                                <div class="dash-stat">
+                                    <span class="dash-val dash-val-blue" id="dash-assign-assigned">–</span>
+                                    <span class="dash-lbl">Assigned</span>
+                                </div>
+                                <div class="dash-stat">
+                                    <span class="dash-val dash-val-red" id="dash-assign-declined">–</span>
+                                    <span class="dash-lbl">Abgelehnt</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dash-card">
+                            <div class="dash-card-hdr">
+                                <span class="dash-card-label">AI Planner</span>
+                            </div>
+                            <div class="dash-card-body-ai">
+                                <div class="dash-ai-row">
+                                    <span class="dash-lbl">Letzter Run:</span>
+                                    <span class="ai-run-status" id="dash-ai-status">–</span>
+                                </div>
+                                <div class="dash-ai-row">
+                                    <span class="dash-lbl">Zeitraum:</span>
+                                    <span id="dash-ai-range" style="font-size:12px;color:#4a5568">–</span>
+                                </div>
+                                <button id="dash-open-ai-btn" class="btn btn-primary dash-ai-btn">AI Planner öffnen</button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right: Mini Schedule -->
+                    <div class="dash-schedule">
+                        <div class="dash-schedule-hdr">
+                            <h2 class="dash-schedule-title">Wochenübersicht</h2>
+                            <div class="dash-schedule-controls">
+                                <input type="date" id="dash-date-picker">
+                                <button id="dash-this-week-btn" class="btn btn-secondary">Diese Woche</button>
+                            </div>
+                        </div>
+                        <div id="dash-mini-schedule" class="dash-mini-schedule">
+                            <p class="dash-loading">Lädt...</p>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Employees Section -->
+            <section id="employees-section" class="section">
+                <div class="section-header">
+                    <h1>Employees</h1>
+                    <button id="add-employee-btn" class="btn btn-primary">+ Add Employee</button>
+                </div>
+                <div class="table-container">
+                    <table id="employees-table">
+                        <thead>
+                            <tr>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Position</th>
+                                <th>Contract Hours/Week</th>
+                                <th>Hourly Rate</th>
+                                <th>Last Revenue</th>
+                                <th>Avg Revenue</th>
+                                <th>Last Shift</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employees-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Shifts Section -->
+            <section id="shifts-section" class="section">
+                <div class="section-header">
+                    <h1>Shifts</h1>
+                    <div class="filter-group">
+                        <input type="date" id="shift-from" placeholder="From">
+                        <input type="date" id="shift-to" placeholder="To">
+                        <button id="filter-shifts-btn" class="btn btn-secondary">Filter</button>
+                        <button id="add-shift-btn" class="btn btn-primary">+ Add Shift</button>
+                    </div>
+                </div>
+                <!-- Bulk Toolbar -->
+                <div id="shifts-bulk-toolbar" class="bulk-toolbar" style="display:none">
+                    <span id="shifts-selected-count">Ausgewählt: 0</span>
+                    <button id="bulk-delete-btn" class="btn btn-danger">Löschen</button>
+                    <button id="bulk-edit-btn" class="btn btn-warning">Bearbeiten</button>
+                    <button id="bulk-clear-btn" class="btn btn-secondary">Clear</button>
+                </div>
+
+                <div class="table-container">
+                    <table id="shifts-table">
+                        <thead>
+                            <tr>
+                                <th class="shift-cb-col"><input type="checkbox" id="shifts-select-all" onchange="selectAllShifts(this.checked)"></th>
+                                <th>Title</th>
+                                <th>Date</th>
+                                <th>Start Time</th>
+                                <th>End Time</th>
+                                <th>Required Employees</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shifts-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Assignments Section -->
+            <section id="assignments-section" class="section">
+                <div class="section-header">
+                    <h1>Assignments</h1>
+                    <div class="filter-group">
+                        <select id="shift-select">
+                            <option value="">Select Shift...</option>
+                        </select>
+                        <button id="assign-employee-btn" class="btn btn-primary">+ Assign Employee</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="assignments-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Status</th>
+                                <th>Confirmed At</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignments-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Schedule Section: Weekly Time Grid -->
+            <section id="schedule-section" class="section">
+
+                <!-- Schedule Version Bar -->
+                <div id="sv-bar" class="sv-bar">
+                    <div class="sv-bar-left">
+                        <span class="sv-bar-label">Version:</span>
+                        <select id="sv-select" class="sv-select">
+                            <option value="">Alle Shifts anzeigen</option>
+                        </select>
+                        <span id="sv-status-badge" class="sv-badge" style="display:none"></span>
+                    </div>
+                    <div class="sv-bar-right">
+                        <button id="sv-new-draft-btn" class="btn btn-secondary">+ Neuer Entwurf</button>
+                        <button id="sv-publish-btn" class="btn btn-primary" style="display:none">Veröffentlichen</button>
+                        <button id="sv-archive-btn" class="btn btn-warning" style="display:none">Archivieren</button>
+                    </div>
+                </div>
+
+                <div class="wk-controls">
+                    <div class="wk-nav">
+                        <button id="wk-prev" class="btn btn-secondary">&lt; Prev Week</button>
+                        <input type="date" id="wk-date" class="wk-date-input">
+                        <button id="wk-today" class="btn btn-secondary">Today</button>
+                        <button id="wk-next" class="btn btn-secondary">Next Week &gt;</button>
+                    </div>
+                    <div class="wk-slot-group">
+                        <span class="wk-slot-label">Slot</span>
+                        <select id="wk-slot-size" class="wk-slot-select">
+                            <option value="15">15 min</option>
+                            <option value="30" selected>30 min</option>
+                            <option value="60">60 min</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="wk-outer">
+                    <div class="wk-header" id="wk-header">
+                        <div class="wk-time-gutter"></div>
+                    </div>
+                    <div class="wk-body">
+                        <div class="wk-time-labels" id="wk-time-labels"></div>
+                        <div class="wk-days" id="wk-days"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Planner Section -->
+            <section id="planner-section" class="section">
+                <div class="ai-layout">
+
+                    <!-- Left: run history -->
+                    <aside class="ai-history">
+                        <div class="ai-history-header">
+                            <span>Recent Plans</span>
+                            <button id="ai-history-refresh" class="btn btn-secondary" style="padding:4px 10px;font-size:12px">↻</button>
+                        </div>
+                        <div id="ai-run-list">
+                            <p class="ai-empty-history">No plans yet.</p>
+                        </div>
+                    </aside>
+
+                    <!-- Right: main panel -->
+                    <div class="ai-panel">
+
+                        <!-- Generate form -->
+                        <div class="ai-form-card">
+                            <h2 class="ai-form-title">AI Planner</h2>
+                            <p class="ai-subtitle">Describe the schedule you need and the planner will create shifts &amp; assignments automatically.</p>
+
+                            <div class="form-group">
+                                <label>Preset</label>
+                                <select id="ai-preset-select">
+                                    <option value="">No preset (default rules)</option>
+                                </select>
+                            </div>
+
+                            <div class="ai-date-row">
+                                <div class="form-group">
+                                    <label>From *</label>
+                                    <input type="date" id="ai-date-from">
+                                </div>
+                                <div class="form-group">
+                                    <label>To *</label>
+                                    <input type="date" id="ai-date-to">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Prompt *</label>
+                                <textarea id="ai-prompt" rows="4" placeholder="e.g. Erstelle einen Dienstplan für die nächsten 2 Wochen mit Frühschichten für alle aktiven Mitarbeiter."></textarea>
+                            </div>
+
+                            <button id="ai-generate-btn" class="btn btn-primary" style="width:100%">Generate Plan</button>
+                        </div>
+
+                        <!-- Result box (hidden until a run is selected/executed) -->
+                        <div id="ai-result-box" class="ai-result-box" style="display:none">
+                            <div class="ai-result-header">
+                                <div class="ai-result-meta">
+                                    <span class="ai-status-badge" id="ai-result-status"></span>
+                                    <span class="ai-result-counts" id="ai-result-counts"></span>
+                                </div>
+                                <button id="ai-open-schedule-btn" class="btn btn-secondary" style="padding:6px 14px;font-size:13px">Open in Schedule →</button>
+                            </div>
+                            <pre id="ai-result-explanation" class="ai-explanation"></pre>
+                            <p id="ai-result-error" class="ai-error-text" style="display:none"></p>
+                        </div>
+
+                    </div><!-- /ai-panel -->
+                </div><!-- /ai-layout -->
+            </section>
+
+            <!-- Users Section -->
+            <section id="users-section" class="section">
+                <div class="section-header">
+                    <h1>Users</h1>
+                    <button id="refresh-users-btn" class="btn btn-secondary">Refresh</button>
+                </div>
+                <div class="table-container">
+                    <table id="users-table">
+                        <thead>
+                            <tr>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Employee Modal -->
+    <div id="employee-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Employee</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="employee-form">
+                <div class="form-group">
+                    <label>First Name *</label>
+                    <input type="text" name="first_name" required>
+                </div>
+                <div class="form-group">
+                    <label>Last Name *</label>
+                    <input type="text" name="last_name" required>
+                </div>
+                <div class="form-group">
+                    <label>Position</label>
+                    <input type="text" name="position">
+                </div>
+                <div class="form-group">
+                    <label>Employee Number</label>
+                    <input type="text" name="employee_number">
+                </div>
+                <div class="form-group">
+                    <label>Contract Hours/Week</label>
+                    <input type="number" name="contract_hours_per_week" step="0.5">
+                </div>
+                <div class="form-group">
+                    <label>Hourly Rate</label>
+                    <input type="number" name="hourly_rate" step="0.01">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Set Revenue Modal -->
+    <div id="revenue-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="revenue-modal-title">Set Revenue</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="revenue-form">
+                <div class="form-group">
+                    <label>Revenue (€) *</label>
+                    <input type="number" name="revenue" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Guests</label>
+                    <input type="number" name="guests" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea name="notes" rows="2"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Revenue</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Shift Modal -->
+    <div id="shift-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Shift</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="shift-form">
+                <div class="form-group">
+                    <label>Title *</label>
+                    <input type="text" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label>Date *</label>
+                    <input type="date" name="shift_date" required>
+                </div>
+                <div class="form-group">
+                    <label>Start Time *</label>
+                    <input type="time" name="start_time" required>
+                </div>
+                <div class="form-group">
+                    <label>End Time *</label>
+                    <input type="time" name="end_time" required>
+                </div>
+                <div class="form-group">
+                    <label>Required Employees</label>
+                    <input type="number" name="required_employees" min="1" value="1">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assign Employee Modal -->
+    <div id="assign-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Assign Employee</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="assign-form">
+                <div class="form-group">
+                    <label>Employee *</label>
+                    <select name="employee_id" id="assign-employee-select" required>
+                        <option value="">Select Employee...</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Assign</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Update Assignment Status Modal -->
+    <div id="status-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Update Status</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="status-form">
+                <input type="hidden" id="status-assignment-id">
+                <div class="form-group">
+                    <label>Status *</label>
+                    <select name="status" required>
+                        <option value="assigned">Assigned</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="declined">Declined</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea name="notes" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Edit Modal -->
+    <div id="bulk-edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="bulk-edit-title">Shifts bearbeiten</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="bulk-edit-form">
+                <p class="bulk-edit-hint">Nur ausgefüllte Felder werden aktualisiert.</p>
+                <div class="form-group">
+                    <label>Titel</label>
+                    <input type="text" name="title" placeholder="Leer lassen = nicht ändern">
+                </div>
+                <div class="form-group">
+                    <label>Startzeit</label>
+                    <input type="time" name="start_time">
+                </div>
+                <div class="form-group">
+                    <label>Endzeit</label>
+                    <input type="time" name="end_time">
+                </div>
+                <div class="form-group">
+                    <label>Benötigte Mitarbeiter</label>
+                    <input type="number" name="required_employees" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Position Required</label>
+                    <input type="text" name="position_required" placeholder="Optional">
+                </div>
+                <div id="bulk-edit-progress" style="display:none">
+                    <div class="bulk-progress-bar">
+                        <div class="bulk-progress-fill" id="bulk-progress-fill"></div>
+                    </div>
+                    <span id="bulk-progress-text" class="bulk-progress-text"></span>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="bulk-send-ai-btn" class="btn btn-secondary">&#128640; An AI Planner</button>
+                    <button type="button" class="btn btn-secondary cancel-btn">Abbrechen</button>
+                    <button type="submit" class="btn btn-primary">Speichern</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Neuer Entwurf Modal -->
+    <div id="draft-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Neuen Entwurf erstellen</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="draft-form">
+                <div class="form-group">
+                    <label>Name (optional)</label>
+                    <input type="text" name="name" placeholder="z.B. KW 12 – Entwurf">
+                </div>
+                <div class="form-group">
+                    <label>Von *</label>
+                    <input type="date" name="date_from" required>
+                </div>
+                <div class="form-group">
+                    <label>Bis *</label>
+                    <input type="date" name="date_to" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">Abbrechen</button>
+                    <button type="submit" class="btn btn-primary">Erstellen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/config.js"></script>
+    <script src="/dashboard.js"></script>
+</body>
+</html>

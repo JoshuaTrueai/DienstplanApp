@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(npm install)",
+      "Bash(npm start)",
+      "Bash(curl:*)",
+      "Bash(tree:*)",
+      "Bash(npm audit:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(taskkill:*)",
+      "Bash(rm:*)",
+      "Bash(npm install:*)",
+      "Bash(ls not:*)",
+      "Bash(pkill:*)",
+      "Bash(xargs -I{} taskkill //PID {} //F)",
+      "Bash(cmd:*)",
+      "Bash(cd \"C:\\\\Users\\\\Joshua\\\\Desktop\\\\DienstplanApp\" && node --input-type=module <<'EOF'\n// Quick syntax check — import all new modules\nimport './src/services/schedules.service.js';\nimport './src/controllers/schedules.controller.js';\nimport './src/routes/schedules.routes.js';\nconsole.log\\('OK'\\);\nEOF)",
+      "Bash(cd \"C:\\\\Users\\\\Joshua\\\\Desktop\\\\DienstplanApp\" && node --input-type=module <<'EOF'\nimport './src/routes/index.js';\nconsole.log\\('Route-Index OK'\\);\nEOF)"
+    ]
+  }
+}

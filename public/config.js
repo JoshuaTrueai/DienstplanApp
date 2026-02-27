@@ -1,0 +1,3 @@
+// Supabase Configuration
+window.SUPABASE_URL = 'https://cyyqovwrxtemrjhftmni.supabase.co';
+window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN5eXFvdndyeHRlbXJqaGZ0bW5pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4MTEwNjgsImV4cCI6MjA4NzM4NzA2OH0.AVW6pEb-EBfCHsgbimajEQElU7dkbu0vC6q_ZS856Bo';
